@@ -7,6 +7,48 @@ import DailyReportTable from "../components/DailyReportTable";
 import { reportTypes } from "../constants/reportTypes";
 import { getTodayDate } from "../utils/date";
 
+
+const reportDetails = {
+
+    daily: {
+        icon: "bi-calendar-day",
+        description: "Single day measurements",
+        summary: "Daily summary"
+    },
+
+    "month-to-date": {
+        icon: "bi-calendar-range",
+        description: "Selected month progress",
+        summary: "Month-to-date summary"
+    },
+
+    "previous-month": {
+        icon: "bi-calendar-month",
+        description: "Previous calendar month",
+        summary: "Previous month summary"
+    }
+
+};
+
+
+// Format date for display
+
+function formatDate(value) {
+
+    if (!value) {
+        return "";
+    }
+
+    return new Intl.DateTimeFormat("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC"
+    }).format(new Date(`${value}T00:00:00Z`));
+
+}
+
+
 function Reports() {
 
     const [reportType, setReportType] = useState("daily");
@@ -16,15 +58,14 @@ function Reports() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+
+    // Fetch selected report
+
     useEffect(() => {
 
         const controller = new AbortController();
 
         const fetchReport = async () => {
-
-            setLoading(true);
-            setError("");
-            setReport(null);
 
             try {
 
@@ -68,103 +109,244 @@ function Reports() {
     }, [reportType, date]);
 
 
+    // Change report type
+
+    const handleReportTypeChange = (type) => {
+
+        if (type === reportType) {
+            return;
+        }
+
+        setLoading(true);
+        setError("");
+        setReport(null);
+        setReportType(type);
+
+    };
+
+
+    // Change reference date
+
+    const handleDateChange = (e) => {
+
+        const selectedDate = e.target.value;
+
+        if (
+            !selectedDate ||
+            selectedDate === date ||
+            selectedDate > getTodayDate()
+        ) {
+            return;
+        }
+
+        setLoading(true);
+        setError("");
+        setReport(null);
+        setDate(selectedDate);
+
+    };
+
+
+    // Reporting period
+
+    const reportingPeriod = report
+        ? report.report_type === "daily"
+            ? formatDate(report.date)
+            : `${formatDate(report.start_date)} – ${formatDate(report.end_date)}`
+        : "";
+
+
     return (
-        <div>
+        <div className="reports-page">
 
-            <div className="mb-4">
+            {/* Page Heading */}
 
-                <h2 className="fw-bold">
-                    Glucose Reports
-                </h2>
+            <section className="reports-page-banner">
 
-                <p className="text-muted">
-                    Review your blood glucose statistics
-                    over different periods.
-                </p>
+                <div>
 
-            </div>
+                    <span className="reports-eyebrow">
+
+                        <i
+                            className="bi bi-bar-chart-line"
+                            aria-hidden="true"
+                        ></i>
+
+                        GLUCOSE ANALYTICS
+
+                    </span>
+
+                    <h2 className="reports-page-title">
+                        Glucose Reports
+                    </h2>
+
+                    <p className="reports-page-description">
+                        Explore your glucose measurements across
+                        different reporting periods.
+                    </p>
+
+                </div>
+
+                <div className="reports-banner-icon">
+
+                    <i
+                        className="bi bi-bar-chart-line"
+                        aria-hidden="true"
+                    ></i>
+
+                </div>
+
+            </section>
 
 
-            {/* Report filters */}
+            {/* Report Configuration */}
 
-            <div className="card border-0 shadow-sm mb-4">
+            <section className="report-config-card">
 
-                <div className="card-body p-4">
+                <div className="report-config-header">
 
-                    <div className="row g-3">
+                    <div className="report-config-icon">
 
-                        <div className="col-lg-8">
-
-                            <label className="form-label fw-semibold">
-                                Report Type
-                            </label>
-
-                            <div className="d-flex flex-wrap gap-2">
-
-                                {reportTypes.map((type) => (
-
-                                    <button
-                                        key={type.value}
-                                        type="button"
-                                        className={
-                                            reportType === type.value
-                                                ? "btn btn-sweety"
-                                                : "btn btn-outline-sweety"
-                                        }
-                                        aria-pressed={
-                                            reportType === type.value
-                                        }
-                                        onClick={() =>
-                                            setReportType(type.value)
-                                        }
-                                    >
-                                        {type.label}
-                                    </button>
-
-                                ))}
-
-                            </div>
-
-                        </div>
-
-                        <div className="col-lg-4">
-
-                            <label
-                                htmlFor="reportDate"
-                                className="form-label fw-semibold"
-                            >
-                                Select Date
-                            </label>
-
-                            <input
-                                id="reportDate"
-                                type="date"
-                                className="form-control"
-                                value={date}
-                                max={getTodayDate()}
-                                onChange={(e) => {
-
-                                    if (e.target.value) {
-                                        setDate(e.target.value);
-                                    }
-
-                                }}
-                            />
-
-                        </div>
+                        <i
+                            className="bi bi-sliders"
+                            aria-hidden="true"
+                        ></i>
 
                     </div>
 
+                    <div>
+
+                        <h5 className="report-config-title">
+                            Report Configuration
+                        </h5>
+
+                        <p className="report-config-description">
+                            Select your report type and reference date.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div className="report-config-body">
+
+                    {/* Report Type Selection */}
+
+                    <fieldset className="report-type-fieldset">
+
+                        <legend className="report-field-label">
+                            Report Type
+                        </legend>
+
+                        <div className="report-type-grid">
+
+                            {reportTypes.map((type) => (
+
+                                <button
+                                    key={type.value}
+                                    type="button"
+                                    className={
+                                        `report-type-card ${
+                                            reportType === type.value
+                                                ? "report-type-active"
+                                                : ""
+                                        }`
+                                    }
+                                    aria-pressed={
+                                        reportType === type.value
+                                    }
+                                    onClick={() =>
+                                        handleReportTypeChange(type.value)
+                                    }
+                                >
+
+                                    <i
+                                        className={`bi ${
+                                            reportDetails[type.value]?.icon ||
+                                            "bi-calendar"
+                                        } report-type-icon`}
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    <strong>
+                                        {type.label}
+                                    </strong>
+
+                                    <span>
+                                        {reportDetails[type.value]?.description}
+                                    </span>
+
+                                </button>
+
+                            ))}
+
+                        </div>
+
+                    </fieldset>
+
+
+                    {/* Reference Date */}
+
+                    <div className="report-date-section">
+
+                        <label
+                            htmlFor="reportDate"
+                            className="report-field-label"
+                        >
+
+                            <i
+                                className="bi bi-calendar3 me-2"
+                                aria-hidden="true"
+                            ></i>
+
+                            Reference Date
+
+                        </label>
+
+                        <input
+                            id="reportDate"
+                            type="date"
+                            className="form-control report-date-input"
+                            value={date}
+                            max={getTodayDate()}
+                            onChange={handleDateChange}
+                        />
+
+                        <small className="report-date-help">
+                            The reporting period is calculated
+                            using this date.
+                        </small>
+
+                    </div>
+
+
+                    {/* Reporting Period */}
+
                     {report && (
 
-                        <div className="report-period mt-3">
+                        <div className="report-period-card">
 
-                            <strong>Report Period: </strong>
+                            <div className="report-period-icon">
 
-                            {report.report_type === "daily"
-                                ? report.date
-                                : `${report.start_date} to ${report.end_date}`
-                            }
+                                <i
+                                    className="bi bi-calendar-range"
+                                    aria-hidden="true"
+                                ></i>
+
+                            </div>
+
+                            <div>
+
+                                <span>
+                                    Reporting Period
+                                </span>
+
+                                <strong>
+                                    {reportingPeriod}
+                                </strong>
+
+                            </div>
 
                         </div>
 
@@ -172,37 +354,71 @@ function Reports() {
 
                 </div>
 
-            </div>
+            </section>
 
 
-            {/* Error message */}
+            {/* Error Notification */}
 
             {error && (
 
-                <div className="alert alert-danger" role="alert">
-                    {error}
+                <div
+                    className="readings-notification readings-notification-error"
+                    role="alert"
+                >
+
+                    <i
+                        className="bi bi-exclamation-circle-fill notification-icon"
+                        aria-hidden="true"
+                    ></i>
+
+                    <div className="notification-content">
+
+                        <strong>
+                            Unable to generate report
+                        </strong>
+
+                        <p>{error}</p>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        className="notification-close"
+                        onClick={() => setError("")}
+                        aria-label="Dismiss error notification"
+                    >
+
+                        <i
+                            className="bi bi-x-lg"
+                            aria-hidden="true"
+                        ></i>
+
+                    </button>
+
                 </div>
 
             )}
 
 
-            {/* Report content */}
+            {/* Loading State */}
 
             {loading ? (
 
-                <div className="text-center py-5">
+                <div
+                    className="readings-loading-card"
+                    role="status"
+                >
 
                     <div
-                        className="spinner-border text-success"
-                        role="status"
-                    >
-                        <span className="visually-hidden">
-                            Loading...
-                        </span>
-                    </div>
+                        className="spinner-border readings-spinner"
+                        aria-hidden="true"
+                    ></div>
 
-                    <p className="text-muted mt-3">
-                        Generating report...
+                    <h5>Generating your report...</h5>
+
+                    <p>
+                        Please wait while we retrieve your
+                        glucose statistics.
                     </p>
 
                 </div>
@@ -211,58 +427,214 @@ function Reports() {
 
                 <>
 
+                    {/* Summary Section */}
+
+                    <div className="dashboard-section-heading">
+
+                        <h5>
+                            Glucose Overview
+                        </h5>
+
+                        <span>
+                            {reportDetails[report.report_type]?.summary}
+                        </span>
+
+                    </div>
+
                     <SummaryCards summary={report.summary} />
 
-                    {report.summary.total_readings === 0 ? (
 
-                        <div className="card border-0 shadow-sm">
+                    {/* Daily Report */}
 
-                            <div className="card-body text-center py-5">
-
-                                <h5>No Readings Available</h5>
-
-                                <p className="text-muted mb-0">
-                                    No glucose readings were recorded
-                                    during the selected period.
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                    ) : report.report_type === "daily" ? (
+                    {report.report_type === "daily" ? (
 
                         <DailyReportTable
                             readings={report.readings}
                         />
 
-                    ) : (
+                    ) : report.summary.total_readings === 0 ? (
 
-                        <div className="card border-0 shadow-sm">
+                        /* Monthly Empty State */
 
-                            <div className="card-body p-4">
+                        <section className="monthly-report-card">
 
-                                <h5 className="fw-bold">
-                                    Report Overview
-                                </h5>
+                            <div className="dashboard-empty-state">
 
-                                <p className="text-muted mb-0">
+                                <i
+                                    className="bi bi-clipboard-x"
+                                    aria-hidden="true"
+                                ></i>
 
-                                    {report.summary.total_readings}
-                                    {" "}glucose reading(s) recorded
+                                <h5>No Readings Available</h5>
+
+                                <p className="daily-report-empty-description">
+                                    No glucose readings were recorded
                                     during the selected period.
+                                </p>
 
+                                <p className="daily-report-empty-hint">
+                                    Try selecting another reference date.
                                 </p>
 
                             </div>
 
-                        </div>
+                        </section>
+
+                    ) : (
+
+                        /* Monthly Report Overview */
+
+                        <section className="monthly-report-card">
+
+                            <div className="monthly-report-header">
+
+                                <div className="report-config-icon">
+
+                                    <i
+                                        className="bi bi-bar-chart"
+                                        aria-hidden="true"
+                                    ></i>
+
+                                </div>
+
+                                <div>
+
+                                    <h5 className="report-config-title">
+
+                                        {report.report_type === "month-to-date"
+                                            ? "Month-to-Date Overview"
+                                            : "Previous Month Overview"
+                                        }
+
+                                    </h5>
+
+                                    <p className="report-config-description">
+                                        Summary of recorded glucose measurements.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <div className="monthly-report-body">
+
+                                <div className="monthly-overview-row">
+
+                                    <span>
+
+                                        <i
+                                            className="bi bi-calendar-range"
+                                            aria-hidden="true"
+                                        ></i>
+
+                                        Reporting Period
+
+                                    </span>
+
+                                    <strong>
+                                        {reportingPeriod}
+                                    </strong>
+
+                                </div>
+
+
+                                <div className="monthly-overview-row">
+
+                                    <span>
+
+                                        <i
+                                            className="bi bi-clipboard-data"
+                                            aria-hidden="true"
+                                        ></i>
+
+                                        Total Measurements
+
+                                    </span>
+
+                                    <strong>
+
+                                        {report.summary.total_readings}
+                                        {" "}readings
+
+                                    </strong>
+
+                                </div>
+
+
+                                <div className="monthly-overview-row">
+
+                                    <span>
+
+                                        <i
+                                            className="bi bi-activity"
+                                            aria-hidden="true"
+                                        ></i>
+
+                                        Average Glucose
+
+                                    </span>
+
+                                    <strong>
+
+                                        {Number(
+                                            report.summary.average
+                                        ).toFixed(1)}
+
+                                        {" "}mg/dL
+
+                                    </strong>
+
+                                </div>
+
+
+                                <div className="monthly-overview-row">
+
+                                    <span>
+
+                                        <i
+                                            className="bi bi-graph-up"
+                                            aria-hidden="true"
+                                        ></i>
+
+                                        Recorded Glucose Range
+
+                                    </span>
+
+                                    <strong>
+
+                                        {report.summary.lowest}
+                                        {" – "}
+                                        {report.summary.highest}
+                                        {" "}mg/dL
+
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </section>
 
                     )}
 
                 </>
 
             )}
+
+
+            {/* Page Footer */}
+
+            <footer className="readings-page-footer">
+
+                <i
+                    className="bi bi-heart-pulse me-2"
+                    aria-hidden="true"
+                ></i>
+
+                Sweety — Blood Glucose Tracker
+
+            </footer>
 
         </div>
     );

@@ -6,6 +6,13 @@ import useAuth from "../context/useAuth";
 import SummaryCards from "../components/SummaryCards";
 import { getTodayDate } from "../utils/date";
 
+const slotIcons = {
+    "Morning (fasting)": "bi-sunrise",
+    "After breakfast": "bi-cup-hot",
+    "After lunch": "bi-sun",
+    "After dinner": "bi-moon-stars"
+};
+
 function Dashboard() {
 
     const { user } = useAuth();
@@ -20,10 +27,6 @@ function Dashboard() {
         const controller = new AbortController();
 
         const fetchDailyReport = async () => {
-
-            setLoading(true);
-            setError("");
-            setReport(null);
 
             try {
 
@@ -66,18 +69,42 @@ function Dashboard() {
 
     }, [date]);
 
+    const handleDateChange = (e) => {
+
+        const selectedDate = e.target.value;
+
+        if (selectedDate && selectedDate !== date) {
+
+            setLoading(true);
+            setError("");
+            setReport(null);
+            setDate(selectedDate);
+
+        }
+    };
+
     return (
-        <div>
+        <div className="dashboard-page">
 
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            {/* Welcome Section */}
 
-                <div>
+            <section className="dashboard-welcome">
 
-                    <h2 className="fw-bold">
+                <div className="dashboard-welcome-content">
+
+                    <span className="dashboard-eyebrow">
+                        <i
+                            className="bi bi-heart-pulse"
+                            aria-hidden="true"
+                        ></i>
+                        YOUR HEALTH DASHBOARD
+                    </span>
+
+                    <h2 className="dashboard-heading">
                         Welcome, {user?.name}!
                     </h2>
 
-                    <p className="text-muted mb-0">
+                    <p className="dashboard-description">
                         Track and manage your blood glucose readings.
                     </p>
 
@@ -85,42 +112,71 @@ function Dashboard() {
 
                 <Link
                     to="/readings"
-                    className="btn btn-sweety"
+                    className="btn btn-sweety dashboard-add-btn"
                 >
-                    + Add Reading
+                    <i
+                        className="bi bi-plus-circle"
+                        aria-hidden="true"
+                    ></i>
+                    Add Reading
                 </Link>
 
-            </div>
+            </section>
 
-            <div className="d-flex align-items-center gap-3 mb-4">
+            {/* Date Selection */}
 
-                <label
-                    htmlFor="dashboardDate"
-                    className="fw-semibold"
-                >
-                    Select Date
-                </label>
+            <section className="dashboard-date-card">
+
+                <div className="dashboard-date-info">
+
+                    <div className="dashboard-section-icon">
+                        <i
+                            className="bi bi-calendar3"
+                            aria-hidden="true"
+                        ></i>
+                    </div>
+
+                    <div>
+
+                        <label
+                            htmlFor="dashboardDate"
+                            className="dashboard-date-label"
+                        >
+                            Select Date
+                        </label>
+
+                        <p className="dashboard-date-description">
+                            View your daily glucose summary
+                        </p>
+
+                    </div>
+
+                </div>
 
                 <input
                     id="dashboardDate"
                     type="date"
-                    className="form-control date-input"
+                    className="form-control date-input dashboard-date-input"
                     value={date}
                     max={getTodayDate()}
-                    onChange={(e) => {
-                        if (e.target.value) {
-                            setDate(e.target.value);
-                        }
-                    }}
+                    onChange={handleDateChange}
                 />
 
-            </div>
+            </section>
+
+            {/* Error Message */}
 
             {error && (
                 <div className="alert alert-danger" role="alert">
+                    <i
+                        className="bi bi-exclamation-circle me-2"
+                        aria-hidden="true"
+                    ></i>
                     {error}
                 </div>
             )}
+
+            {/* Loading State */}
 
             {loading ? (
 
@@ -145,81 +201,158 @@ function Dashboard() {
 
                 <>
 
+                    {/* Summary Cards */}
+
+                    <div className="dashboard-section-heading">
+
+                        <h5>Glucose Overview</h5>
+
+                        <span>Daily summary</span>
+
+                    </div>
+
                     <SummaryCards summary={report.summary} />
 
-                    <div className="card border-0 shadow-sm">
+                    {/* Daily Readings */}
 
-                        <div className="card-body">
+                    <section className="dashboard-readings-card">
 
-                            <h5 className="fw-bold mb-3">
-                                Daily Glucose Readings
-                            </h5>
+                        <div className="dashboard-table-header">
 
-                            {report.readings.length === 0 ? (
+                            <div className="dashboard-date-info">
 
-                                <div className="text-center py-4">
+                                <div className="dashboard-section-icon">
+                                    <i
+                                        className="bi bi-clipboard2-pulse"
+                                        aria-hidden="true"
+                                    ></i>
+                                </div>
 
-                                    <p className="text-muted">
-                                        No readings found for this date.
+                                <div>
+
+                                    <h5 className="dashboard-table-title">
+                                        Daily Glucose Readings
+                                    </h5>
+
+                                    <p className="dashboard-date-description">
+                                        Your recorded glucose measurements
                                     </p>
 
-                                    <Link
-                                        to="/readings"
-                                        className="btn btn-sweety"
-                                    >
-                                        Add Your Reading
-                                    </Link>
-
                                 </div>
 
-                            ) : (
+                            </div>
 
-                                <div className="table-responsive">
-
-                                    <table className="table align-middle">
-
-                                        <thead className="table-light">
-
-                                            <tr>
-                                                <th>Time Slot</th>
-                                                <th>Glucose (mg/dL)</th>
-                                            </tr>
-
-                                        </thead>
-
-                                        <tbody>
-
-                                            {report.readings.map((reading) => (
-
-                                                <tr key={reading.id}>
-
-                                                    <td>
-                                                        {reading.slot}
-                                                    </td>
-
-                                                    <td className="fw-semibold">
-                                                        {reading.value}
-                                                    </td>
-
-                                                </tr>
-
-                                            ))}
-
-                                        </tbody>
-
-                                    </table>
-
-                                </div>
-
-                            )}
+                            <span className="dashboard-reading-count">
+                                {report.readings.length} of 4 slots
+                            </span>
 
                         </div>
 
-                    </div>
+                        {report.readings.length === 0 ? (
+
+                            <div className="dashboard-empty-state">
+
+                                <i
+                                    className="bi bi-clipboard-x"
+                                    aria-hidden="true"
+                                ></i>
+
+                                <h5>No readings yet</h5>
+
+                                <p className="text-muted">
+                                    No readings found for this date.
+                                </p>
+
+                                <Link
+                                    to="/readings"
+                                    className="btn btn-sweety"
+                                >
+                                    <i
+                                        className="bi bi-plus-circle me-2"
+                                        aria-hidden="true"
+                                    ></i>
+                                    Add Your Reading
+                                </Link>
+
+                            </div>
+
+                        ) : (
+
+                            <div className="table-responsive">
+
+                                <table className="table dashboard-table align-middle mb-0">
+
+                                    <thead>
+
+                                        <tr>
+                                            <th scope="col">Time Slot</th>
+                                            <th scope="col" className="text-end">
+                                                Glucose (mg/dL)
+                                            </th>
+                                        </tr>
+
+                                    </thead>
+
+                                    <tbody>
+
+                                        {report.readings.map((reading) => (
+
+                                            <tr key={reading.id}>
+
+                                                <td>
+
+                                                    <div className="reading-slot">
+
+                                                        <div className="reading-slot-icon">
+
+                                                            <i
+                                                                className={`bi ${slotIcons[reading.slot] || "bi-activity"}`}
+                                                                aria-hidden="true"
+                                                            ></i>
+
+                                                        </div>
+
+                                                        <span>
+                                                            {reading.slot}
+                                                        </span>
+
+                                                    </div>
+
+                                                </td>
+
+                                                <td className="text-end">
+
+                                                    <span className="dashboard-glucose-value">
+                                                        {reading.value}
+                                                    </span>
+
+                                                </td>
+
+                                            </tr>
+
+                                        ))}
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        )}
+
+                    </section>
 
                 </>
 
             )}
+
+            <footer className="dashboard-footer">
+                <i
+                    className="bi bi-heart-pulse me-2"
+                    aria-hidden="true"
+                ></i>
+                Sweety — Blood Glucose Tracker
+            </footer>
 
         </div>
     );

@@ -1,68 +1,151 @@
+const slotIcons = {
+    "Morning (fasting)": "bi-sunrise",
+    "After breakfast": "bi-cup-hot",
+    "After lunch": "bi-sun",
+    "After dinner": "bi-moon-stars"
+};
+
 function DailyReportTable({ readings = [] }) {
 
     return (
-        <div className="card border-0 shadow-sm mb-4">
+        <section className="dashboard-readings-card daily-report-card mb-4">
 
-            <div className="card-body">
+            {/* Daily Report Header */}
 
-                <h5 className="fw-bold mb-3">
-                    Daily Glucose Readings
-                </h5>
+            <div className="dashboard-table-header">
 
-                {readings.length === 0 ? (
+                <div className="dashboard-date-info">
 
-                    <div className="text-center py-4">
+                    <div className="dashboard-section-icon">
 
-                        <p className="text-muted mb-0">
-                            No readings found for this date.
+                        <i
+                            className="bi bi-clipboard2-pulse"
+                            aria-hidden="true"
+                        ></i>
+
+                    </div>
+
+                    <div>
+
+                        <h5 className="dashboard-table-title">
+                            Daily Glucose Readings
+                        </h5>
+
+                        <p className="dashboard-date-description">
+                            Measurements recorded on the selected date.
                         </p>
 
                     </div>
 
-                ) : (
+                </div>
 
-                    <div className="table-responsive">
-
-                        <table className="table align-middle mb-0">
-
-                            <thead className="table-light">
-
-                                <tr>
-                                    <th>Time Slot</th>
-                                    <th>Glucose (mg/dL)</th>
-                                </tr>
-
-                            </thead>
-
-                            <tbody>
-
-                                {readings.map((reading) => (
-
-                                    <tr key={reading.id}>
-
-                                        <td>
-                                            {reading.slot}
-                                        </td>
-
-                                        <td className="fw-semibold">
-                                            {reading.value}
-                                        </td>
-
-                                    </tr>
-
-                                ))}
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                )}
+                <span className="dashboard-reading-count">
+                    {readings.length} of 4 slots
+                </span>
 
             </div>
 
-        </div>
+
+            {readings.length === 0 ? (
+
+                /* Empty State */
+
+                <div className="dashboard-empty-state">
+
+                    <i
+                        className="bi bi-clipboard-x"
+                        aria-hidden="true"
+                    ></i>
+
+                    <h5>No readings found</h5>
+
+                    <p className="daily-report-empty-description">
+                        No glucose measurements were recorded
+                        on the selected date.
+                    </p>
+
+                    <p className="daily-report-empty-hint">
+                        Try selecting another date or add a new reading
+                        from the Readings page.
+                    </p>
+
+                </div>
+
+            ) : (
+
+                /* Daily Readings Table */
+
+                <div className="table-responsive">
+
+                    <table className="table dashboard-table align-middle mb-0">
+
+                        <thead>
+
+                            <tr>
+
+                                <th scope="col">
+                                    Time Slot
+                                </th>
+
+                                <th
+                                    scope="col"
+                                    className="text-end"
+                                >
+                                    Glucose (mg/dL)
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {readings.map((reading) => (
+
+                                <tr key={reading.id}>
+
+                                    <td>
+
+                                        <div className="reading-slot">
+
+                                            <div className="reading-slot-icon">
+
+                                                <i
+                                                    className={`bi ${slotIcons[reading.slot] || "bi-activity"}`}
+                                                    aria-hidden="true"
+                                                ></i>
+
+                                            </div>
+
+                                            <span>
+                                                {reading.slot}
+                                            </span>
+
+                                        </div>
+
+                                    </td>
+
+                                    <td className="text-end">
+
+                                        <span className="dashboard-glucose-value">
+                                            {reading.value}
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                            ))}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            )}
+
+        </section>
     );
 }
 

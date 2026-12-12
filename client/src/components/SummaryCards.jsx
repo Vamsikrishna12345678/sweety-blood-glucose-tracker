@@ -2,30 +2,34 @@ function SummaryCards({ summary }) {
 
     const cards = [
         {
-            title: "Highest",
+            title: "Highest Glucose",
             value: summary?.highest ?? "—",
             unit: "mg/dL",
-            color: "text-warning"
+            icon: "bi-graph-up-arrow",
+            theme: "highest"
         },
         {
-            title: "Lowest",
+            title: "Lowest Glucose",
             value: summary?.lowest ?? "—",
             unit: "mg/dL",
-            color: "text-primary"
+            icon: "bi-graph-down-arrow",
+            theme: "lowest"
         },
         {
-            title: "Average",
+            title: "Average Glucose",
             value: summary?.average != null
                 ? Number(summary.average).toFixed(1)
                 : "—",
             unit: "mg/dL",
-            color: "text-success"
+            icon: "bi-activity",
+            theme: "average"
         },
         {
             title: "Total Readings",
             value: summary?.total_readings ?? 0,
-            unit: "Readings",
-            color: "text-dark"
+            unit: "Readings recorded",
+            icon: "bi-clipboard-data",
+            theme: "total"
         }
     ];
 
@@ -39,19 +43,30 @@ function SummaryCards({ summary }) {
                     key={card.title}
                 >
 
-                    <div className="card summary-card shadow-sm h-100">
+                    <div className={`card summary-card summary-${card.theme} h-100`}>
 
                         <div className="card-body">
 
-                            <p className="text-muted mb-2">
-                                {card.title}
-                            </p>
+                            <div className="summary-card-header">
 
-                            <h2 className={`fw-bold ${card.color}`}>
+                                <p className="summary-title">
+                                    {card.title}
+                                </p>
+
+                                <div className="summary-icon">
+                                    <i
+                                        className={`bi ${card.icon}`}
+                                        aria-hidden="true"
+                                    ></i>
+                                </div>
+
+                            </div>
+
+                            <h2 className="summary-value">
                                 {card.value}
                             </h2>
 
-                            <small className="text-muted">
+                            <small className="summary-unit">
                                 {card.unit}
                             </small>
 

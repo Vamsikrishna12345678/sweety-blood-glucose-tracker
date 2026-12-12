@@ -81,21 +81,69 @@ function ReadingForm({
     };
 
     return (
-        <div className="card border-0 shadow-sm mb-4">
+        <section className={`reading-form-card mb-4 ${editingReading ? "reading-form-editing" : ""}`}>
 
-            <div className="card-body p-4">
+            {/* Form Header */}
 
-                <h5 className="fw-bold mb-3">
+            <div className="reading-form-header">
 
-                    {editingReading
-                        ? "Edit Glucose Reading"
-                        : "Add Glucose Reading"}
+                <div className="reading-form-heading">
 
-                </h5>
+                    <div className="reading-form-icon">
+
+                        <i
+                            className={`bi ${editingReading
+                                ? "bi-pencil-square"
+                                : "bi-plus-circle"}`}
+                            aria-hidden="true"
+                        ></i>
+
+                    </div>
+
+                    <div>
+
+                        <h5 className="reading-form-title">
+
+                            {editingReading
+                                ? "Edit Glucose Reading"
+                                : "Add New Reading"}
+
+                        </h5>
+
+                        <p className="reading-form-description">
+
+                            {editingReading
+                                ? "Update your existing glucose measurement."
+                                : "Enter your glucose measurement details."}
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                {editingReading && (
+                    <span className="reading-edit-badge">
+                        Editing
+                    </span>
+                )}
+
+            </div>
+
+            <div className="reading-form-body">
+
+                {/* Validation Error */}
 
                 {error && (
                     <div className="alert alert-danger" role="alert">
+
+                        <i
+                            className="bi bi-exclamation-circle me-2"
+                            aria-hidden="true"
+                        ></i>
+
                         {error}
+
                     </div>
                 )}
 
@@ -103,12 +151,19 @@ function ReadingForm({
 
                     <div className="row g-3">
 
+                        {/* Reading Date */}
+
                         <div className="col-md-4">
 
                             <label
                                 htmlFor="reading_date"
                                 className="form-label"
                             >
+                                <i
+                                    className="bi bi-calendar3 me-2"
+                                    aria-hidden="true"
+                                ></i>
+
                                 Reading Date
                             </label>
 
@@ -126,12 +181,19 @@ function ReadingForm({
 
                         </div>
 
+                        {/* Reading Slot */}
+
                         <div className="col-md-4">
 
                             <label
                                 htmlFor="slot"
                                 className="form-label"
                             >
+                                <i
+                                    className="bi bi-clock me-2"
+                                    aria-hidden="true"
+                                ></i>
+
                                 Time Slot
                             </label>
 
@@ -161,51 +223,106 @@ function ReadingForm({
 
                         </div>
 
+                        {/* Glucose Value */}
+
                         <div className="col-md-4">
 
                             <label
                                 htmlFor="value"
                                 className="form-label"
                             >
-                                Glucose (mg/dL)
+                                <i
+                                    className="bi bi-droplet me-2"
+                                    aria-hidden="true"
+                                ></i>
+
+                                Glucose Value
                             </label>
 
-                            <input
-                                id="value"
-                                type="number"
-                                name="value"
-                                className="form-control"
-                                placeholder="Enter glucose value"
-                                value={formData.value}
-                                onChange={handleChange}
-                                min={40}
-                                max={600}
-                                step={1}
-                                disabled={submitting}
-                                required
-                            />
+                            <div className="input-group">
 
-                            <small className="text-muted">
-                                Allowed range: 40–600 mg/dL
-                            </small>
+                                <input
+                                    id="value"
+                                    type="number"
+                                    name="value"
+                                    className="form-control"
+                                    placeholder="Enter glucose value"
+                                    value={formData.value}
+                                    onChange={handleChange}
+                                    min={40}
+                                    max={600}
+                                    step={1}
+                                    aria-describedby="glucoseHelp"
+                                    disabled={submitting}
+                                    required
+                                />
+
+                                <span className="input-group-text glucose-unit">
+                                    mg/dL
+                                </span>
+
+                            </div>
 
                         </div>
 
                     </div>
 
-                    <div className="d-flex gap-2 mt-3">
+                    {/* Input Guidelines */}
+
+                    <div
+                        className="reading-form-guideline"
+                        id="glucoseHelp"
+                    >
+
+                        <i
+                            className="bi bi-info-circle"
+                            aria-hidden="true"
+                        ></i>
+
+                        <span>
+                            Enter a whole number between 40 and 600 mg/dL.
+                            Only one reading per time slot is allowed each day.
+                        </span>
+
+                    </div>
+
+                    {/* Form Actions */}
+
+                    <div className="reading-form-actions">
 
                         <button
                             type="submit"
-                            className="btn btn-sweety"
+                            className="btn btn-sweety reading-save-btn"
                             disabled={submitting}
                         >
 
-                            {submitting
-                                ? "Saving..."
-                                : editingReading
-                                    ? "Update Reading"
-                                    : "Save Reading"}
+                            {submitting ? (
+
+                                <>
+                                    <span
+                                        className="spinner-border spinner-border-sm"
+                                        aria-hidden="true"
+                                    ></span>
+
+                                    Saving...
+                                </>
+
+                            ) : (
+
+                                <>
+                                    <i
+                                        className={`bi ${editingReading
+                                            ? "bi-check2-circle"
+                                            : "bi-plus-circle"}`}
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    {editingReading
+                                        ? "Update Reading"
+                                        : "Save Reading"}
+                                </>
+
+                            )}
 
                         </button>
 
@@ -213,11 +330,18 @@ function ReadingForm({
 
                             <button
                                 type="button"
-                                className="btn btn-outline-secondary"
+                                className="btn reading-cancel-btn"
                                 onClick={onCancel}
                                 disabled={submitting}
                             >
+
+                                <i
+                                    className="bi bi-x-circle"
+                                    aria-hidden="true"
+                                ></i>
+
                                 Cancel
+
                             </button>
 
                         )}
@@ -228,7 +352,7 @@ function ReadingForm({
 
             </div>
 
-        </div>
+        </section>
     );
 }
 

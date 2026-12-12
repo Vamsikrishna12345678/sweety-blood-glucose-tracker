@@ -20,38 +20,38 @@ function Readings() {
 
     const fetchReadings = useCallback((signal) => {
 
-    return api.get("/readings", { signal })
+        return api.get("/readings", { signal })
 
-        .then((response) => {
+            .then((response) => {
 
-            if (!signal?.aborted) {
-                setReadings(response.data.readings);
-            }
+                if (!signal?.aborted) {
+                    setReadings(response.data.readings);
+                }
 
-        })
+            })
 
-        .catch((error) => {
+            .catch((error) => {
 
-            if (!signal?.aborted) {
+                if (!signal?.aborted) {
 
-                setError(
-                    error.response?.data?.message ||
-                    "Unable to load readings."
-                );
+                    setError(
+                        error.response?.data?.message ||
+                        "Unable to load readings."
+                    );
 
-            }
+                }
 
-        })
+            })
 
-        .finally(() => {
+            .finally(() => {
 
-            if (!signal?.aborted) {
-                setLoading(false);
-            }
+                if (!signal?.aborted) {
+                    setLoading(false);
+                }
 
-        });
+            });
 
-}, []);
+    }, []);
 
     useEffect(() => {
 
@@ -192,35 +192,151 @@ function Readings() {
 
 
     return (
-        <div>
+        <div className="readings-page">
 
-            <div className="mb-4">
+            {/* Page Heading */}
 
-                <h2 className="fw-bold">
-                    Manage Readings
-                </h2>
+            <section className="readings-page-banner">
 
-                <p className="text-muted">
-                    Add, edit and manage your blood glucose records.
-                </p>
+                <div className="readings-banner-content">
 
-            </div>
+                    <span className="readings-eyebrow">
+
+                        <i
+                            className="bi bi-activity"
+                            aria-hidden="true"
+                        ></i>
+
+                        GLUCOSE MANAGEMENT
+
+                    </span>
+
+                    <h2 className="readings-page-title">
+                        Glucose Readings
+                    </h2>
+
+                    <p className="readings-page-description">
+                        Record, update and manage your daily blood glucose
+                        measurements.
+                    </p>
+
+                </div>
+
+                {!loading && (
+
+                    <div className="readings-banner-counter">
+
+                        <div className="readings-counter-icon">
+
+                            <i
+                                className="bi bi-clipboard-data"
+                                aria-hidden="true"
+                            ></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                {readings.length}
+                            </strong>
+
+                            <span>
+                                Recorded readings
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                )}
+
+            </section>
+
+
+            {/* Error Notification */}
 
             {error && (
 
-                <div className="alert alert-danger" role="alert">
-                    {error}
+                <div
+                    className="readings-notification readings-notification-error"
+                    role="alert"
+                >
+
+                    <i
+                        className="bi bi-exclamation-circle-fill notification-icon"
+                        aria-hidden="true"
+                    ></i>
+
+                    <div className="notification-content">
+
+                        <strong>Something went wrong</strong>
+
+                        <p>{error}</p>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        className="notification-close"
+                        onClick={() => setError("")}
+                        aria-label="Dismiss error notification"
+                    >
+
+                        <i
+                            className="bi bi-x-lg"
+                            aria-hidden="true"
+                        ></i>
+
+                    </button>
+
                 </div>
 
             )}
+
+
+            {/* Success Notification */}
 
             {success && (
 
-                <div className="alert alert-success" role="status">
-                    {success}
+                <div
+                    className="readings-notification readings-notification-success"
+                    role="status"
+                >
+
+                    <i
+                        className="bi bi-check-circle-fill notification-icon"
+                        aria-hidden="true"
+                    ></i>
+
+                    <div className="notification-content">
+
+                        <strong>Success</strong>
+
+                        <p>{success}</p>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        className="notification-close"
+                        onClick={() => setSuccess("")}
+                        aria-label="Dismiss success notification"
+                    >
+
+                        <i
+                            className="bi bi-x-lg"
+                            aria-hidden="true"
+                        ></i>
+
+                    </button>
+
                 </div>
 
             )}
+
+
+            {/* Reading Form */}
 
             <ReadingForm
                 key={editingReading?.id ?? "new"}
@@ -230,21 +346,26 @@ function Readings() {
                 submitting={submitting || deleting || loading}
             />
 
+
+            {/* Loading State and Reading History */}
+
             {loading ? (
 
-                <div className="text-center py-5">
+                <div
+                    className="readings-loading-card"
+                    role="status"
+                >
 
                     <div
-                        className="spinner-border text-success"
-                        role="status"
-                    >
-                        <span className="visually-hidden">
-                            Loading...
-                        </span>
-                    </div>
+                        className="spinner-border readings-spinner"
+                        aria-hidden="true"
+                    ></div>
 
-                    <p className="text-muted mt-3">
-                        Loading readings...
+                    <h5>Loading your readings...</h5>
+
+                    <p>
+                        Please wait while we retrieve your glucose
+                        measurements.
                     </p>
 
                 </div>
@@ -259,6 +380,20 @@ function Readings() {
                 />
 
             )}
+
+
+            {/* Page Footer */}
+
+            <footer className="readings-page-footer">
+
+                <i
+                    className="bi bi-heart-pulse me-2"
+                    aria-hidden="true"
+                ></i>
+
+                Sweety — Blood Glucose Tracker
+
+            </footer>
 
         </div>
     );

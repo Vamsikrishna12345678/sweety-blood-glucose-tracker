@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, Navigate } from "react-router-dom";
 import api from "../api/axios";
 import useAuth from "../context/useAuth";
+import Logo from "../components/Logo";
 
 function Register() {
 
@@ -98,13 +99,19 @@ function Register() {
 
                 <div className="card-body p-4">
 
-                    <h1 className="brand-title text-center">
-                        Sweety
-                    </h1>
+                    <div className="auth-watermark" aria-hidden="true">
+                        <Logo size={300} />
+                    </div>
 
-                    <p className="text-center text-muted">
-                        Blood Glucose Tracker
-                    </p>
+                    <div className="auth-brand text-center mb-4">
+                        <Logo size={64} />
+
+                        <h1 className="brand-title">Sweety</h1>
+
+                        <p className="brand-subtitle">
+                            Blood Glucose Tracker
+                        </p>
+                    </div>
 
                     <h3 className="text-center mb-4">
                         Create an account
