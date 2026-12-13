@@ -132,11 +132,23 @@ sweety/
 |   |-- server.js
 |   |-- jest.config.js
 |   |-- package.json
+||
+|-- screenshots/
+|   |-- login.webp
+|   |-- register.webp
+|   |-- dashboard.webp
+|   |-- readings.webp
+|   |-- edit-reading.webp
+|   |-- daily-report.webp
+|   |-- month-to-date.webp
+|   |-- previous-month.webp
+|   |-- validation.webp
+|   |-- mobile-dashboard.webp
+|   |-- tests.webp
 |
 |-- .gitignore
 |-- README.md
-```
-
+'''
 ## Prerequisites
 
 Before running the application, install:
@@ -437,6 +449,9 @@ Database constraints include:
 The backend includes 58 automated API test cases using
 Jest and Supertest.
 
+All 58 tests across 5 test suites passed successfully,
+achieving a 100% test pass rate.
+
 ### Test Coverage
 
 | Test Suite | Test Cases |
@@ -539,10 +554,6 @@ npm run preview
 - Database constraints prevent invalid and duplicate records.
 - Test data is isolated from development data.
 
-## Screenshots
-
-Application screenshots and demonstration materials
-will be added here.
 
 ## Assumptions and Design Decisions
 
@@ -583,6 +594,89 @@ or treatment recommendations.
 
 The glucose input limits are application validation rules,
 not medically recommended glucose ranges.
+
+
+## Application Screenshots
+
+The following screenshots demonstrate the key features of Sweety – Blood Glucose Tracker using sample demo data.
+
+### 1. User Authentication
+
+| Login Page | Registration Page |
+| :---: | :---: |
+| ![Login](screenshots/login.webp) | ![Registration](screenshots/register.webp) |
+
+Secure user registration and login with JWT authentication and bcrypt password hashing.
+
+### 2. Dashboard
+
+![Dashboard](screenshots/dashboard.webp)
+
+Displays daily glucose statistics, individual readings and date-based filtering.
+
+### 3. Glucose Readings Management
+
+![Glucose Readings](screenshots/readings.webp)
+
+Users can create, view, update and delete their glucose measurements.
+
+### 4. Edit Glucose Reading
+
+![Edit Reading](screenshots/edit-reading.webp)
+
+Users can modify existing glucose readings with input validation.
+
+### 5. Daily Report
+
+![Daily Report](screenshots/daily-report.webp)
+
+Displays the highest, lowest and average glucose values, total readings and individual measurements for the selected date.
+
+### 6. Month-to-Date Report
+
+![Month-to-Date Report](screenshots/month-to-date.webp)
+
+Displays aggregated glucose statistics from the first day of the selected month through the selected reference date.
+
+### 7. Previous Month Report
+
+![Previous Month Report](screenshots/previous-month.webp)
+
+Displays aggregated glucose statistics for the complete previous calendar month.
+
+### 8. Input Validation
+
+![Input Validation](screenshots/validation.webp)
+
+Validates glucose values, dates, time slots and duplicate readings. The screenshot demonstrates rejection of a decimal glucose value.
+
+### 9. Responsive Mobile Design
+
+<p align="center">
+  <img src="screenshots/mobile-dashboard.webp" width="350" alt="Responsive Mobile Dashboard" />
+</p>
+
+Responsive layouts support desktop, tablet and mobile devices.
+
+### 10. Automated Backend Testing
+
+![Automated Test Results](screenshots/tests.webp)
+
+All 58 automated backend tests across 5 test suites passed successfully.
+
+| Test Category | Passed | Total |
+| --- | ---: | ---: |
+| Authentication | 12 | 12 |
+| Glucose Readings CRUD and Validation | 23 | 23 |
+| Report Generation | 16 | 16 |
+| User Data Isolation | 4 | 4 |
+| Health and Database Connectivity | 3 | 3 |
+| **Total** | **58** | **58** |
+
+- **Testing frameworks:** Jest and Supertest
+- **Test suites:** 5/5 passed
+- **Test pass rate:** 100%
+- **Recorded execution time:** 16.279 seconds
 
 ## Author
 
