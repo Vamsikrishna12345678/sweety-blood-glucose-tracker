@@ -165,8 +165,8 @@ PostgreSQL 17 was used during development.
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd sweety
+git clone https://github.com/Vamsikrishna12345678/sweety-blood-glucose-tracker.git
+cd sweety-blood-glucose-tracker
 ```
 
 ### 2. Create the PostgreSQL database
