@@ -148,7 +148,7 @@ sweety/
 |
 |-- .gitignore
 |-- README.md
-'''
+```
 ## Prerequisites
 
 Before running the application, install:
